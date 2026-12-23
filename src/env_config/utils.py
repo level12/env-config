@@ -25,7 +25,7 @@ def print_err(*args, **kwargs):
 def sub_run(
     *args,
     capture=False,
-    returns: None | Iterable[int] = None,
+    returns: Iterable[int] | None = None,
     **kwargs,
 ) -> subprocess.CompletedProcess:
     kwargs.setdefault('check', not bool(returns))

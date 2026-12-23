@@ -1,7 +1,6 @@
 [build-system]
 requires = [
     'hatchling',
-    'hatch-regex-commit',
 ]
 build-backend = 'hatchling.build'
 

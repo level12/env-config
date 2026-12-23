@@ -1,25 +1,28 @@
 # env-config
+
 [![nox](https://github.com/level12/env-config/actions/workflows/nox.yaml/badge.svg)](https://github.com/level12/env-config/actions/workflows/nox.yaml)
 [![pypi](https://img.shields.io/pypi/v/env-config-cli)](https://pypi.org/project/env-config-cli/)
 
-
 env-config (EC) helps manage environment variables in the active shell as defined by an
-`env-config.yaml` configuration file.  It has built-in support for reading secrets from 1Password.
+`env-config.yaml` configuration file. It has built-in support for reading secrets from
+1Password.
 
 
 ## Install
 
-We recommend using this as a [uv tool](https://docs.astral.sh/uv/guides/tools/#installing-tools):
+We recommend using this as a
+[uv tool](https://docs.astral.sh/uv/guides/tools/#installing-tools):
 
-```
+```text
 uv tool install env-config-cli
 ```
 
 Or, if wanting to link the bins to a local development version, something like:
 
-```
+```text
 uv tool install ~/projects/env-config-git-repo/
 ```
+
 
 ### Shell Activation
 
@@ -37,9 +40,10 @@ Fish:
 echo 'env-config-shell fish | source' >> ~/.config/fish/config.fish
 ```
 
+
 ## Configuration
 
-In the project/app add a `env-config.yaml` configuration file.  Example:
+In the project/app add a `env-config.yaml` configuration file. Example:
 
 ```yaml
 # Vars can be referenced in value definitions
@@ -80,26 +84,28 @@ group:
     - sf-prod
 ```
 
+
 ### 1Pass support
 
-Any values that start with 'op://' will be treated as 1Password secret references and resolved using
-the 1Password `op` cli tool.  EC assumes that binary is on the PATH if "op" references are being
-used.
+Any values that start with 'op://' will be treated as 1Password secret references and
+resolved using the 1Password `op` cli tool. EC assumes that binary is on the PATH if "op"
+references are being used.
 
-EC extends the 1Password secret reference format to support specifying the account used to lookup
-the secret:
+EC extends the 1Password secret reference format to support specifying the account used to
+lookup the secret:
 
-* Normal reference: `op://vault-name/item/field`
-* Extended reference: `op://account-ref/vault-name/item/field`
-  * EC will call `op --account account-ref -n op://vault-name/item/field`
-  * See also `op account list` and `op read --help`
-  * account-ref works best as the short form of the account "URL", i.e. "starfleet.1password.com"
-    would use "starfleet": `op://starfleet/senior-officers/enterprise/self-destruct-code`
+- Normal reference: `op://vault-name/item/field`
+- Extended reference: `op://account-ref/vault-name/item/field`
+    - EC will call `op --account account-ref -n op://vault-name/item/field`
+    - See also `op account list` and `op read --help`
+    - account-ref works best as the short form of the account "URL", i.e.
+      "starfleet.1password.com" would use "starfleet":
+      `op://starfleet/senior-officers/enterprise/self-destruct-code`
 
 
 ## Usage Example
 
-Using the `env-config.yaml` entry in this repo:
+Using the `pypi` profile in this repo's `env-config.yaml`:
 
 ```fish
  ❯ env-config --list
@@ -107,37 +113,37 @@ Profiles:
     pypi
 Groups:
 
- ❯ echo $HATCH_INDEX_USER
-# blank
+ ❯ set -q UV_PUBLISH_TOKEN; echo $status
+1
 
  ❯ env-config pypi
 Clearing:
      No configured vars present to clear.
 Profiles active: pypi
 Setting:
-    HATCH_INDEX_USER: __TOKEN__
-    HATCH_INDEX_AUTH: op://private/pypi.python.org/api-token
+    UV_PUBLISH_TOKEN: op://my/private/pypi.org/api-token
 
 Fish: sourced env-config commands from stdout
 
- ❯ echo $HATCH_INDEX_USER
-__TOKEN__
+ ❯ set -q UV_PUBLISH_TOKEN; echo $status
+0
 
  ❯ env-config --clear
 Clearing:
-     HATCH_INDEX_AUTH, HATCH_INDEX_USER
+     UV_PUBLISH_TOKEN
 
 Fish: sourced env-config commands from stdout
 
- ❯ echo $HATCH_INDEX_USER
-# blank
+ ❯ set -q UV_PUBLISH_TOKEN; echo $status
+1
 
 ```
 
+
 ## env-config-run
 
-Use `env-config-run` to run a command with env vars from one or more profiles without changing the
-current shell environment.
+Use `env-config-run` to run a command with env vars from one or more profiles without
+changing the current shell environment.
 
 Basic form:
 
@@ -149,7 +155,7 @@ Examples:
 
 ```sh
 # Run with one profile
-env-config-run pypi -- python -m build
+env-config-run app -- python -m myapp
 
 # Combine multiple profiles; later selections win on conflicts
 env-config-run db-prod api-dev -- pg_dump ...
@@ -158,15 +164,16 @@ env-config-run db-prod api-dev -- pg_dump ...
 Notes:
 
 - Use `--` to separate env-config-run arguments from the command you want to run.
-- `env-config-run` inherits the current environment, overlays the selected profile vars, and only
-  applies them to the child process.
-- If your command needs shell expansion after the env vars are injected, run a shell explicitly,
-  e.g. `env-config-run app -- bash -lc 'echo "$MY_VAR"'`.
+- `env-config-run` inherits the current environment, overlays the selected profile vars,
+  and only applies them to the child process.
+- If your command needs shell expansion after the env vars are injected, run a shell
+  explicitly, e.g. `env-config-run app -- bash -lc 'echo "$MY_VAR"'`.
+
 
 ## contrib.loader
 
-A Python application can use `env_config.contrib.loader` to give its code access to the same env
-var loading logic as the `env-config` CLI uses.
+A Python application can use `env_config.contrib.loader` to give its code access to the
+same env var loading logic as the `env-config` CLI uses.
 
 Example:
 
@@ -193,29 +200,33 @@ Notes:
 
 - Pass a Path to `Loader.load(...)`; env-config will search upwards from there for
   `env-config.yaml`.
-- If a profile and group have the same name, the profile wins, matching env-config's normal
-  selection behavior.
+- If a profile and group have the same name, the profile wins, matching env-config's
+  normal selection behavior.
 - Unprefixed names search across all profiles. If the same env var exists in more than one
   profile, loading raises `UserError` and asks you to use a prefix.
-- `Loader.load(...)` eagerly resolves all declared vars so config errors show up immediately.
-  If you want lazy resolution, instantiate your loader subclass directly instead of calling
-  `.load(...)`.
+- `Loader.load(...)` eagerly resolves all declared vars so config errors show up
+  immediately. If you want lazy resolution, instantiate your loader subclass directly
+  instead of calling `.load(...)`.
+
 
 ## AWS
 
-It's possible the [AWS 1PassCLI plugin](https://developer.1password.com/docs/cli/shell-plugins/aws)
-is sufficient for your AWS authentication needs.  However, that plugin is designed in such a way
-that only a single AWS account can be used at a time in the shell.
+It's possible the
+[AWS 1PassCLI plugin](https://developer.1password.com/docs/cli/shell-plugins/aws) is
+sufficient for your AWS authentication needs. However, that plugin is designed in such a
+way that only a single AWS account can be used at a time in the shell.
 
-There are situations where you need multiple AWS accounts available at the same time.  E.g. when
-using Terraform to create similar intrastructure in more than one account (e.g. dev, beta, prod) and
-using different profiles to use a different provider for each account.
+There are situations where you need multiple AWS accounts available at the same time. E.g.
+when using Terraform to create similar intrastructure in more than one account (e.g. dev,
+beta, prod) and using different profiles to use a different provider for each account.
 
-It's also possible you'd prefer to use AWS credentials in multiple shells without having to set them
-all up individually.  EC has support for these scenarios by acting as an AWS credential process.
+It's also possible you'd prefer to use AWS credentials in multiple shells without having
+to set them all up individually. EC has support for these scenarios by acting as an AWS
+credential process.
 
-The following `~/.aws/config` demonstrates a source profile that uses `env-config-aws` to generate
-and cache temporary session credentials, plus a second profile that assumes a role from it:
+The following `~/.aws/config` demonstrates a source profile that uses `env-config-aws` to
+generate and cache temporary session credentials, plus a second profile that assumes a
+role from it:
 
 ```ini
 [profile starfleet]
@@ -246,7 +257,8 @@ source_profile = starfleet
 ```
 
 `credential_process` belongs on the source profile (`starfleet`), not the role profile
-(`vulcan`). AWS tools use the source profile to get credentials, then assume the configured role.
+(`vulcan`). AWS tools use the source profile to get credentials, then assume the
+configured role.
 
 Those profiles can then be used without setting any environment variables:
 
@@ -276,16 +288,17 @@ Setting:
  ❯ aws sts get-caller-identity
 ```
 
-`env-config-aws` caches the temporary session credentials in a local file to avoid the 1Pass + HTTP
-API overhead on every usage of those credentials.  That file has simple (maybe simplistic)
-encryption to avoid plain text storage of credentials, which is one small step beyond what the AWS
-CLI tools do when generating temporary credentials, which are stored in a plain text file.
+`env-config-aws` caches the temporary session credentials in a local file to avoid the
+1Pass + HTTP API overhead on every usage of those credentials. That file has simple (maybe
+simplistic) encryption to avoid plain text storage of credentials, which is one small step
+beyond what the AWS CLI tools do when generating temporary credentials, which are stored
+in a plain text file.
 
-If the cached credentials are expired or will expire in the next five minutes, env-config-aws
-will automatically refresh them.
+If the cached credentials are expired or will expire in the next five minutes,
+env-config-aws will automatically refresh them.
 
-To inspect what `env-config-aws` is doing behind the scenes when called by AWS tools/libs, see the
-logs at `/tmp/env-config/env-config.log` or your OS's equivalent.
+To inspect what `env-config-aws` is doing behind the scenes when called by AWS tools/libs,
+see the logs at `/tmp/env-config/env-config.log` or your OS's equivalent.
 
 
 ## Dev
@@ -293,8 +306,9 @@ logs at `/tmp/env-config/env-config.log` or your OS's equivalent.
 
 ### Copier Template
 
-Project structure and tooling mostly derives from the [Coppy](https://github.com/level12/coppy),
-see its documentation for context and additional instructions.
+Project structure and tooling mostly derives from
+[Coppy](https://github.com/level12/coppy). See its documentation for context and
+additional instructions.
 
 This project can be updated from the upstream repo, see
 [Updating a Project](https://github.com/level12/coppy?tab=readme-ov-file#template-updates).
@@ -325,21 +339,22 @@ From zero to hero (passing tests that is):
 
 ### Versions
 
-Versions are date based.  A `bump` action exists to help manage versions:
+Versions are date based. A `version` task shows and bumps versions:
 
 ```shell
 
   # Show current version
-  mise bump --show
+  mise run version show
 
   # Bump version based on date, tag, and push:
-  mise bump
+  mise run version bump
 
   # See other options
-  mise bump -- --help
+  mise run version bump --help
 ```
+
 
 ### PyPI Publishing
 
-Happens automatically through a GH action when a version tag is pushed.  So a `mise bump` should
-also publish to PyPI.
+Pushing a version tag triggers the GitHub Actions workflow that publishes to PyPI.
+`mise run version bump` pushes the tag by default.

@@ -8,4 +8,5 @@ packages = ['src/env_config']
 
 ## Version
 [version]
+source = 'regex'
 path = 'src/env_config/version.py'
