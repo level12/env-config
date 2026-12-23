@@ -8,6 +8,7 @@ import pytest
 from env_config import cli, utils
 from env_config import run as run_mod
 from env_config.cli import ENVVAR_PREFIX, env_config, env_config_shell
+from env_config.version import VERSION
 from env_config_tests.libs.testing import patch_obj
 
 
@@ -83,6 +84,13 @@ group:
         }
         with patch_obj(utils, 'op_read', side_effect=secrets.__getitem__) as m_op_read:
             yield m_op_read
+
+    def test_version_without_config(self, tmp_path):
+        result = invoke_run('--config', (tmp_path / 'missing.yaml').as_posix(), '--version')
+
+        assert result.exit_code == 0
+        assert result.stdout == f'env-config-run, version {VERSION}\n'
+        assert result.stderr == ''
 
     @patch_obj(run_mod.subprocess, 'call', return_value=0)
     def test_switch_refreshes_secret(self, m_subprocess_call, m_op_read):
@@ -169,12 +177,13 @@ group:
             'tng',
             '--',
             'cmd',
+            '--version',
             '--',
             'arg',
         )
 
         assert result.exit_code == 0
-        assert m_subprocess_call.call_args.args[0] == ['cmd', '--', 'arg']
+        assert m_subprocess_call.call_args.args[0] == ['cmd', '--version', '--', 'arg']
 
     @patch_obj(run_mod.subprocess, 'call', return_value=0)
     def test_parent_environment_is_not_mutated(self, m_subprocess_call):
@@ -250,6 +259,12 @@ group:
 
 
 class TestEnvConfig:
+    def test_version_without_shell_or_config(self, tmp_path):
+        result = invoke(tmp_path / 'missing.yaml', '--version', env={'ENV_CONFIG_SHELL': None})
+
+        assert result.stdout == f'env-config, version {VERSION}\n'
+        assert result.stderr == ''
+
     def check_invoke(
         self,
         config_fname,

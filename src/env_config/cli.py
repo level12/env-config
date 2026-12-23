@@ -8,6 +8,7 @@ import click
 from . import aws, config, utils
 from .core import PROFILES_ENVVAR, BashEnvConfig, FishEnvConfig, UserError
 from .run import RunRequest
+from .version import VERSION
 
 
 ENVVAR_PREFIX = 'ENV_CONFIG'
@@ -30,6 +31,7 @@ def init_logs():
 
 
 @click.command()
+@click.version_option(VERSION)
 @click.argument('profiles', nargs=-1)
 @click.option('--shell', type=click.Choice(('fish', 'bash')), required=True)
 @click.option(
@@ -157,6 +159,7 @@ def env_config_aws(aws_profile: str):
 
 
 @click.command(context_settings={'allow_interspersed_args': False})
+@click.version_option(VERSION)
 @click.option(
     '--config',
     'config_fpath',
