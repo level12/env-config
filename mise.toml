@@ -3,8 +3,8 @@
 ############## PYTHON ##############
 
 # Will use a centralized venv if `~/.cache/uv-venvs` exists.  `.venv` otherwise.
-UV_PROJECT_ENVIRONMENT = "{{ exec(command='tasks/mise-uv-init.py', cache_key='uv-proj-env', cache_duration='1h') }}"
-_.python.venv.path = '{{ env.UV_PROJECT_ENVIRONMENT }}'
+#UV_PROJECT_ENVIRONMENT = "{{ exec(command='tasks/mise-uv-init.py', cache_key='uv-proj-env', cache_duration='1h') }}"
+#_.python.venv.path = '{{ env.UV_PROJECT_ENVIRONMENT }}'
 
 # Mise will use the Python defined in .python-version to create the venv.
 _.python.venv.create = true
