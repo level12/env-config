@@ -44,7 +44,7 @@ jobs:
     - name: "Set up Python"
       uses: actions/setup-python@v6
       with:
-        python-version-file: "pyproject.toml"
+        python-version-file: ".python-version"
 
     - name: Python prep & build
       run: |

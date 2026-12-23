@@ -7,10 +7,8 @@ rumdl = 'latest'
 
 
 [settings]
-# Have mise get it's Python version from .python-version.  We get two other benefits:
-# 1) uv, apart from mise, will pick the correct python version, and `uv run` and similar can be used
-#   apart from mise.
-# 2) GitHub's setup-python action can be directed to the .python-version file
+# Use .python-versions for the test interpreters. Keep its first entry in sync with
+# .python-version, which uv and GitHub Actions use for the default interpreter.
 idiomatic_version_file_enable_tools = ["python"]
 
 python.uv_venv_auto = "create|source"

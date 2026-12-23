@@ -10,7 +10,7 @@ name = 'env-config-cli'
 authors = [
     {name = 'Randy Syring', email = 'randy.syring@level12.io'},
 ]
-requires-python = '~=3.12.0'
+requires-python = '>=3.12,<3.16'
 dynamic = ['version']
 readme = 'readme.md'
 dependencies = [

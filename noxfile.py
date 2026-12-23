@@ -5,14 +5,16 @@ import nox
 
 
 package_path = Path(__file__).parent
+python_versions = (package_path / '.python-versions').read_text().splitlines()
 is_circleci = 'CIRCLECI' in environ
 
 nox.options.default_venv_backend = 'uv'
+nox.options.error_on_missing_interpreters = True
 
 
-@nox.session
+@nox.session(python=list(reversed(python_versions)))
 def pytest(session: nox.Session):
-    uv_sync(session)
+    uv_sync(session, 'pytest')
     pytest_run(session)
 
 

@@ -12,7 +12,7 @@ gh_org: level12
 gh_repo: env-config
 project_name: env-config-cli
 py_module: env_config
-python_version: '3.12'
+python_version: '3.15'
 python_version_min: '3.12'
 script_name: env-config
 use_circleci: false
