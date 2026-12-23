@@ -29,9 +29,34 @@ jobs:
         with:
           nox-session: ${{ matrix.session }}
 
-  # JOB
+  python-versions:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      versions: ${{ steps.versions.outputs.versions }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Read Python versions
+        id: versions
+        shell: bash
+        run: |
+          versions=$(jq -Rnce '
+            [inputs] | select(length > 0 and all(test("^[0-9]+\\.[0-9]+(\\.[0-9]+)?$")))
+          ' < .python-versions)
+          printf 'versions=%s\n' "$versions" >> "$GITHUB_OUTPUT"
+
   nox-pytest:
     runs-on: ubuntu-latest
+    needs: python-versions
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ${{ fromJSON(needs.python-versions.outputs.versions) }}
 
     # Specifying the permissions block sets anything not-specified to `none` so we have have to
     # re-specify the default read permission to be able to set the write permission.
@@ -42,7 +67,7 @@ jobs:
     steps:
       - uses: level12/coppy/gh-actions/nox-run@main
         with:
-          nox-session: pytest
+          nox-session: pytest-${{ matrix.python-version }}
 
       - uses: codecov/codecov-action@v5
         with:
