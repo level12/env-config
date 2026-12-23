@@ -85,6 +85,24 @@ group:
 ```
 
 
+### Local overrides
+
+Create a Git-ignored `env-config.local.yaml` beside `env-config.yaml` for developer or
+worktree overrides. Include just the values you want to add or replace. This example
+sets one variable in the `dev` profile.
+
+```yaml
+profile:
+  dev:
+    API_URL: 'http://localhost:8000'
+```
+
+Env-config merges mappings recursively and replaces lists in full. It merges both
+files before expanding references such as `{var.api_host}`. The same rules apply when
+env-config discovers `env-config.yaml` or you select it explicitly. A differently
+named file passed with `--config` loads on its own.
+
+
 ### 1Pass support
 
 Any values that start with 'op://' will be treated as 1Password secret references and

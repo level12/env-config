@@ -626,6 +626,7 @@ dependencies = [
     { name = "furl" },
     { name = "msgpack" },
     { name = "pyserde" },
+    { name = "pyyaml" },
 ]
 
 [package.dev-dependencies]
@@ -664,6 +665,7 @@ requires-dist = [
     { name = "furl", specifier = ">=2.1.4" },
     { name = "msgpack", specifier = ">=1.1.1" },
     { name = "pyserde", specifier = ">=0.24.0" },
+    { name = "pyyaml", specifier = ">=6" },
 ]
 
 [package.metadata.requires-dev]

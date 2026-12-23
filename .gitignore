@@ -28,6 +28,7 @@ node_modules
 
 
 # Local dev files
+/env-config.local.yaml
 /mise.local.toml
 /tmp
 
